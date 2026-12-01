@@ -22,7 +22,9 @@ export class LoginPage {
 		await this.usernameInput.fill(username);
 		await this.passwordInput.fill(password);
 		await this.submitButton.click();
-		await expect(this.page).toHaveURL(/\/admin\//);
+		// The redirect waits for the admin page's getServerSideProps, which fetches the project
+		// list from the backend; that alone takes ~4s in CI, past the default 5s expect timeout
+		await expect(this.page).toHaveURL(/\/admin\//, { timeout: 15_000 });
 	}
 
 	/** JWT stored by the login form, used by the admin API calls. */
