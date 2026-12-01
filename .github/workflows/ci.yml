@@ -146,6 +146,9 @@ jobs:
         id: e2e
         env:
           BACKEND_IMAGE: ${{ steps.ecr.outputs.registry }}/cgsp-backend:latest
+          # Dev admin account used by the updates tests (tests/updates)
+          E2E_ADMIN_USERNAME: ${{ secrets.E2E_ADMIN_USERNAME }}
+          E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
         run: npx playwright test
 
       - name: Upload Playwright report

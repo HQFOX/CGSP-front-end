@@ -5,7 +5,7 @@ import { Box, Divider, Grid, Paper, Typography } from '@mui/material';
 import router from 'next/router';
 
 import { UpdateDTO } from '../../api/model';
-import { AbstractFile, Carousel, StyledButton, Title } from '../../components';
+import { AbstractFile, Carousel, RichTextContent, StyledButton, Title } from '../../components';
 import { formatDate } from '../../utils/utils';
 
 const width = '40vw';
@@ -76,13 +76,7 @@ export const UpdateCard = ({ post }: UpdateCardProps) => {
 				</div>
 			)}
 			<Box sx={{ p: 4 }}>
-				<Typography
-					variant="body2"
-					sx={{
-						color: 'text.secondary'
-					}}>
-					{post.content}
-				</Typography>
+				<RichTextContent content={post.content} variant="body2" color="text.secondary" />
 			</Box>
 		</Paper>
 	);
