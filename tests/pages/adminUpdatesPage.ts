@@ -35,8 +35,20 @@ export class AdminUpdatesPage {
 		this.successMessage = page.getByText('Nova Atualização Adicionada');
 	}
 
-	async goto() {
-		await this.page.goto('/admin/updates');
+	/**
+	 * Opens the updates page from the admin menu, as an admin does after logging in.
+	 * The login redirect is a client-side navigation, so the menu starts closed.
+	 */
+	async navigate() {
+		await this.page.getByRole('button', { name: 'Abrir menu' }).click();
+		const menuLink = this.page.getByRole('link', { name: 'Atualizações' });
+		await menuLink.click();
+		await expect(this.page).toHaveURL(/\/admin\/updates$/);
+		// The menu is a modal drawer that stays open after navigating, hiding the page behind it
+		await this.page.keyboard.press('Escape');
+		await expect(menuLink).toBeHidden();
+		// The page's getServerSideProps fetches updates and projects from the backend
+		await expect(this.createButton).toBeVisible({ timeout: 15_000 });
 	}
 
 	async openCreateForm() {
