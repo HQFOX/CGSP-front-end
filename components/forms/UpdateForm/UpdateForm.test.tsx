@@ -2,8 +2,9 @@ import React from 'react';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Editor } from '@tiptap/react';
 
 import { UpdateForm } from '../UpdateForm';
 // ---------------------------------------------------------------------------
@@ -23,7 +24,18 @@ vi.mock('../utils', () => ({
 
 // @phosphor-icons/react is ESM-only and fails to load in jsdom.
 // A minimal mock prevents errors when importActual loads the components barrel.
-vi.mock('@phosphor-icons/react', () => ({}));
+// The rich text toolbar icons are stubbed because the real editor is rendered.
+vi.mock('@phosphor-icons/react', () => {
+	const Icon = () => React.createElement('svg');
+	return {
+		ArrowClockwiseIcon: Icon,
+		ArrowCounterClockwiseIcon: Icon,
+		LinkSimpleBreakIcon: Icon,
+		LinkSimpleIcon: Icon,
+		TextBIcon: Icon,
+		TextItalicIcon: Icon
+	};
+});
 
 // Mock CancelModal — MUI Dialog renders via Portal + Fade transition which
 // doesn't resolve synchronously in jsdom. A simple stub lets us test the
@@ -88,6 +100,17 @@ vi.mock('../../../components', async (importActual) => {
 // Helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * The rich text editor is created after mount (client-only rendering), so wait
+ * for it. Tiptap exposes the editor instance on its contenteditable element.
+ */
+const findContentEditor = async () => {
+	const element = (await screen.findByRole('textbox', { name: 'Conteúdo' })) as HTMLElement & {
+		editor: Editor;
+	};
+	return { element, editor: element.editor };
+};
+
 const mockDataFetch = dataFetch as ReturnType<typeof vi.fn>;
 const mockSubmitFile = submitFile as ReturnType<typeof vi.fn>;
 
@@ -146,9 +169,11 @@ describe('UpdateForm', () => {
 			expect(screen.getByLabelText('Título')).toBeDefined();
 		});
 
-		it('renders the Content input field', () => {
+		it('renders the Content rich text editor with its toolbar', async () => {
 			render(<UpdateForm {...defaultHandlers} />);
-			expect(screen.getByLabelText('Conteúdo')).toBeDefined();
+			const { element } = await findContentEditor();
+			expect(element.getAttribute('contenteditable')).toBe('true');
+			expect(screen.getByRole('toolbar', { name: 'Formatação de texto' })).toBeDefined();
 		});
 
 		it('renders the date field', () => {
@@ -183,10 +208,21 @@ describe('UpdateForm', () => {
 			expect(titleInput.value).toBe('Existing Title');
 		});
 
-		it('pre-fills the content field with the existing value', () => {
+		it('pre-fills the content field with the existing value', async () => {
 			render(<UpdateForm update={mockUpdate} {...defaultHandlers} />);
-			const contentInput = screen.getByLabelText('Conteúdo') as HTMLInputElement;
-			expect(contentInput.value).toBe('Existing content');
+			const { element } = await findContentEditor();
+			expect(element.textContent).toBe('Existing content');
+		});
+
+		it('pre-fills the content field with existing formatted content', async () => {
+			render(
+				<UpdateForm
+					update={{ ...mockUpdate, content: '<p>Olá <strong>mundo</strong></p>' }}
+					{...defaultHandlers}
+				/>
+			);
+			const { element } = await findContentEditor();
+			expect(element.querySelector('strong')?.textContent).toBe('mundo');
 		});
 
 		it('pre-fills the date field with the ISO date from the update', () => {
@@ -309,6 +345,42 @@ describe('UpdateForm', () => {
 			});
 		});
 
+		it('sends the rich text content as HTML', async () => {
+			mockDataFetch.mockReturnValue(okResponse());
+			mockSubmitFile.mockResolvedValue(true);
+
+			render(<UpdateForm {...defaultHandlers} />);
+
+			await userEvent.type(screen.getByLabelText('Título'), 'New Update');
+			const { editor } = await findContentEditor();
+			act(() => {
+				editor.commands.setContent('<p>Olá <strong>mundo</strong></p>', { emitUpdate: true });
+			});
+			await userEvent.click(screen.getByRole('button', { name: 'Submeter' }));
+
+			await waitFor(() => {
+				expect(mockDataFetch).toHaveBeenCalledTimes(1);
+				const [, , body] = mockDataFetch.mock.calls[0] as [string, string, { content: string }];
+				expect(body.content).toBe('<p>Olá <strong>mundo</strong></p>');
+			});
+		});
+
+		it('sends an empty string when the content is left empty', async () => {
+			mockDataFetch.mockReturnValue(okResponse());
+			mockSubmitFile.mockResolvedValue(true);
+
+			render(<UpdateForm {...defaultHandlers} />);
+
+			await userEvent.type(screen.getByLabelText('Título'), 'New Update');
+			await findContentEditor();
+			await userEvent.click(screen.getByRole('button', { name: 'Submeter' }));
+
+			await waitFor(() => {
+				const [, , body] = mockDataFetch.mock.calls[0] as [string, string, { content: string }];
+				expect(body.content).toBe('');
+			});
+		});
+
 		it('shows success message and calls onSubmit after a successful create', async () => {
 			const onSubmit = vi.fn();
 			mockDataFetch.mockReturnValue(okResponse());
@@ -358,6 +430,41 @@ describe('UpdateForm', () => {
 				const [method, endpoint] = mockDataFetch.mock.calls[0] as [string, string];
 				expect(method).toBe('PATCH');
 				expect(endpoint).toMatch(/\/update\/1$/);
+			});
+		});
+
+		it('does not send unchanged content in the PATCH body', async () => {
+			mockDataFetch.mockReturnValue(okResponse());
+			mockSubmitFile.mockResolvedValue(true);
+
+			render(<UpdateForm update={mockUpdate} {...defaultHandlers} />);
+			await findContentEditor();
+
+			await userEvent.click(screen.getByRole('button', { name: 'Submeter' }));
+
+			await waitFor(() => {
+				expect(mockDataFetch).toHaveBeenCalledTimes(1);
+				const [, , body] = mockDataFetch.mock.calls[0] as [string, string, object];
+				expect(body).not.toHaveProperty('content');
+			});
+		});
+
+		it('sends edited content as HTML in the PATCH body', async () => {
+			mockDataFetch.mockReturnValue(okResponse());
+			mockSubmitFile.mockResolvedValue(true);
+
+			render(<UpdateForm update={mockUpdate} {...defaultHandlers} />);
+			const { editor } = await findContentEditor();
+
+			act(() => {
+				editor.commands.setTextSelection({ from: 1, to: 9 }); // "Existing"
+			});
+			await userEvent.click(screen.getByRole('button', { name: 'Itálico' }));
+			await userEvent.click(screen.getByRole('button', { name: 'Submeter' }));
+
+			await waitFor(() => {
+				const [, , body] = mockDataFetch.mock.calls[0] as [string, string, { content: string }];
+				expect(body.content).toBe('<p><em>Existing</em> content</p>');
 			});
 		});
 

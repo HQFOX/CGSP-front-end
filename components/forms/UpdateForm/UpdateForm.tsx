@@ -6,7 +6,13 @@ import * as Yup from 'yup';
 import { CheckCircle, Close } from '@mui/icons-material';
 import { Container, Grid, IconButton, MenuItem, Paper, TextField, Typography } from '@mui/material';
 
-import { AbstractFile, FileUploader, Loading, StyledButton } from '../../../components';
+import {
+	AbstractFile,
+	FileUploader,
+	Loading,
+	RichTextEditor,
+	StyledButton
+} from '../../../components';
 import { CancelModal } from '../../modals/CancelModal';
 import { SuccessMessage } from '../SuccessMessage';
 import { dataFetch, submitFile } from '../utils';
@@ -206,17 +212,16 @@ export const UpdateForm = ({
 								/>
 							</Grid>
 							<Grid size={{ xs: 12 }}>
-								<TextField
+								<RichTextEditor
 									id="content"
-									name="content"
 									label={'Conteúdo'}
+									placeholder={'Escreva o texto da atualização…'}
 									value={formik.values.content}
-									onChange={formik.handleChange}
+									onChange={(html) => formik.setFieldValue('content', html)}
+									onBlur={() => formik.setFieldTouched('content', true)}
 									error={formik.touched.content && Boolean(formik.errors.content)}
 									helperText={formik.touched.content && formik.errors.content}
-									fullWidth
-									multiline
-									minRows={3}
+									disabled={submitting}
 								/>
 							</Grid>
 							{projects && projects.length > 0 && (

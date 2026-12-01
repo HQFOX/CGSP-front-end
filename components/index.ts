@@ -19,6 +19,7 @@ export * from './media';
 export * from './modals';
 export * from './pageContainer';
 export * from './projects';
+export * from './RichTextEditor';
 export * from './StyledCard';
 export * from './tables';
 export * from './tabpanel';

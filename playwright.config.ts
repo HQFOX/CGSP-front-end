@@ -8,6 +8,8 @@ import path from 'path';
 import { defineConfig, devices } from '@playwright/test';
 
 dotenv.config({ path: path.resolve(__dirname, '.env.development') });
+// Local e2e secrets (E2E_ADMIN_USERNAME, E2E_ADMIN_PASSWORD), git-ignored. CI uses repository secrets.
+dotenv.config({ path: path.resolve(__dirname, '.env.e2e'), quiet: true });
 
 // The e2e suite runs against a local backend container using the dev profile
 const BACKEND_URL = 'http://localhost:8080';

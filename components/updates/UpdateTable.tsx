@@ -22,7 +22,7 @@ import {
 	useReactTable
 } from '@tanstack/react-table';
 
-import { Media } from '../../components';
+import { Media, htmlToPlainText } from '../../components';
 import { formatDate } from '../../utils';
 import { DeleteModal } from '../modals/DeleteModal';
 import { TableActions } from './TableActions';
@@ -67,7 +67,7 @@ export const UpdateTable = ({
 			header: () => <Typography>Imagem</Typography>
 		}),
 		columnHelper.accessor('content', {
-			cell: (info) => <Typography>{info.getValue()}</Typography>,
+			cell: (info) => <Typography>{htmlToPlainText(info.getValue())}</Typography>,
 			header: () => <Typography>Conteúdo</Typography>
 		}),
 		columnHelper.accessor('createdOn', {
