@@ -49,6 +49,9 @@ test.describe('Updates', () => {
 	test('an admin can log in and create an update with formatted content', async ({
 		page
 	}, testInfo) => {
+		// Login and the updates page both wait on server-side backend fetches, which can push
+		// the whole flow past the default 30s timeout (seen on WebKit)
+		test.slow();
 		const title = `E2E ${testInfo.project.name} ${Date.now()}`;
 
 		const loginPage = new LoginPage(page);
@@ -56,7 +59,7 @@ test.describe('Updates', () => {
 		await loginPage.login(USERNAME!, PASSWORD!);
 
 		const adminUpdatesPage = new AdminUpdatesPage(page);
-		await adminUpdatesPage.goto();
+		await adminUpdatesPage.navigate();
 		await adminUpdatesPage.openCreateForm();
 
 		await adminUpdatesPage.titleInput.fill(title);

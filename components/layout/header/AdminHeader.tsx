@@ -39,7 +39,10 @@ export const AdminHeader = ({ setOpen }: HeaderProps) => {
 		<StyledAppBar position="sticky">
 			<Container maxWidth="xl">
 				<Toolbar disableGutters>
-					<IconButton onClick={() => setOpen(true)} sx={{ height: '40px', width: '40px' }}>
+					<IconButton
+						aria-label="Abrir menu"
+						onClick={() => setOpen(true)}
+						sx={{ height: '40px', width: '40px' }}>
 						<ArrowForwardIos />
 					</IconButton>
 					<Typography sx={{ marginLeft: 'auto' }} color={'GrayText'}>
