@@ -5,11 +5,11 @@ import { Typography } from '@mui/material';
 import { UploadSimpleIcon, WarningCircleIcon } from '@phosphor-icons/react';
 import { useTranslation } from 'next-i18next/pages';
 
-import { AbstractFile, convertFileToAbstractFile, getPresignedUrl } from '.';
-import { Loading, StyledButton } from '..';
-import theme from '../../theme';
+import { StyledButton } from '../Button';
+import { Loading } from '../loading';
 import { FileList } from './FileList';
 import { styles } from './styles';
+import { AbstractFile, convertFileToAbstractFile, getPresignedUrl } from './utils';
 
 const EMPTY_FILES: AbstractFile[] = [];
 

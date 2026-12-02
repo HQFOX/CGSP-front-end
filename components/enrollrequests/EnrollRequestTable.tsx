@@ -238,6 +238,8 @@ export const EnrollRequestTable = ({
 		})
 	];
 
+	// TanStack Table mutates its table instance, so React Compiler skips this component by design
+	// eslint-disable-next-line react-hooks/incompatible-library
 	const table = useReactTable({
 		data,
 		columns,

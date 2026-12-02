@@ -84,10 +84,10 @@ export const AuditLogTable = ({
 	sorting,
 	onSortingChange
 }: AuditLogTableProps) => {
-	const columnHelper = createColumnHelper<AuditLogDTO>();
+	const columns = useMemo(() => {
+		const columnHelper = createColumnHelper<AuditLogDTO>();
 
-	const columns = useMemo(
-		() => [
+		return [
 			columnHelper.accessor('occurredAt', {
 				id: 'occurredAt',
 				cell: (info) => <Typography noWrap>{formatDateTime(info.getValue())}</Typography>,
@@ -146,10 +146,11 @@ export const AuditLogTable = ({
 				cell: (info) => <TruncatedText value={info.getValue()} />,
 				header: () => <Typography>User Agent</Typography>
 			})
-		],
-		[columnHelper]
-	);
+		];
+	}, []);
 
+	// TanStack Table mutates its table instance, so React Compiler skips this component by design
+	// eslint-disable-next-line react-hooks/incompatible-library
 	const table = useReactTable({
 		data: logs,
 		columns,

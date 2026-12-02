@@ -96,7 +96,7 @@ export const UpdateStepper = ({ updates }: { updates?: Update[] }) => {
 	);
 
 	const test = useMemo(() => {
-		const updateRender: JSX.Element[] = [];
+		const updateRender: React.JSX.Element[] = [];
 
 		updates != null &&
 			updates.map((update, index) => {

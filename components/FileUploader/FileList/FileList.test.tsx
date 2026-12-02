@@ -16,10 +16,11 @@ vi.mock('../utils', async (importOriginal) => {
 	};
 });
 
-// Stub the components barrel to avoid loading heavy transitive dependencies
-// (UpdateTable, Carousel, charts, etc.) that aren't needed here.
-vi.mock('../../../components', () => ({
-	Loading: () => React.createElement('div', { 'data-testid': 'loading-stub' }),
+vi.mock('../../loading', () => ({
+	Loading: () => React.createElement('div', { 'data-testid': 'loading-stub' })
+}));
+
+vi.mock('../../media', () => ({
 	// Mirror Media's real behaviour: render <video aria-label> for video alt keys, <img alt> otherwise.
 	Media: ({ alt, ...rest }: any) =>
 		alt === 'fileUploader.submittedVideo'
