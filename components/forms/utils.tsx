@@ -1,6 +1,6 @@
 import Cookies from 'js-cookie';
 
-import { AbstractFile } from '../FileUploader';
+import { AbstractFile } from '../FileUploader/utils';
 
 export const submitFile = async (file: AbstractFile) => {
 	const endpoint = file.link ?? '';

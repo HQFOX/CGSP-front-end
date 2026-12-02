@@ -4,19 +4,19 @@ import { CheckCircle, Delete } from '@mui/icons-material';
 import { IconButton, Tooltip } from '@mui/material';
 import { ArrowCounterClockwiseIcon, FileArrowUpIcon } from '@phosphor-icons/react';
 import { useTranslation } from 'next-i18next/pages';
-import Image from 'next/image';
 
-import { Loading, Media } from '../../../components';
+import { Loading } from '../../loading';
+import { Media } from '../../media';
 import { AbstractFile, isVideoFile } from '../utils';
 import { styles } from './styles';
 
-export interface FileListInterface {
+interface FileListProps {
 	files: AbstractFile[];
 	onDeleteFile: (file: AbstractFile) => void;
 	onRetryFile: (file: AbstractFile) => Promise<AbstractFile>;
 }
 
-export const FileList = (props: FileListInterface) => {
+export const FileList = (props: FileListProps) => {
 	const { t } = useTranslation(['common']);
 	const [loading, setLoading] = useState<{ [filename: string]: boolean }>({});
 

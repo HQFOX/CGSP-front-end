@@ -38,12 +38,6 @@ vi.mock('./utils', async (importOriginal) => {
 	};
 });
 
-// Re-export for the barrel import in FileUploader (import from '.')
-vi.mock('.', () => ({
-	convertFileToAbstractFile: (file: File) => mockConvertFileToAbstractFile(file),
-	getPresignedUrl: (file: AbstractFile) => mockGetPresignedUrl(file)
-}));
-
 // Mock URL.createObjectURL since jsdom doesn't support it
 beforeAll(() => {
 	global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');

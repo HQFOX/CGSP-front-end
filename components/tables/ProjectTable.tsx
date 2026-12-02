@@ -61,6 +61,9 @@ const DragHandleCell = ({ rowId }: { rowId: string }) => {
 };
 
 const DraggableRow = ({ row }: { row: Row<Project> }) => {
+	// TanStack reuses row objects when only the columns change, so memoizing on `row` would render stale cells
+	'use no memo';
+
 	const { transform, transition, setNodeRef, isDragging } = useSortable({
 		id: row.original.id
 	});
@@ -129,9 +132,9 @@ export const ProjectTable = ({
 		data: Project | undefined;
 	}>({ open: false, data: undefined });
 
-	const columnHelper = createColumnHelper<Project>();
-
 	const columns = useMemo(() => {
+		const columnHelper = createColumnHelper<Project>();
+
 		return [
 			columnHelper.accessor('priority', {
 				id: 'priority',
@@ -203,8 +206,10 @@ export const ProjectTable = ({
 				)
 			})
 		];
-	}, [columnHelper, handleShowProjectForm, t]);
+	}, [handleShowProjectForm, t]);
 
+	// TanStack Table mutates its table instance, so React Compiler skips this component by design
+	// eslint-disable-next-line react-hooks/incompatible-library
 	const table = useReactTable({
 		data,
 		columns,
