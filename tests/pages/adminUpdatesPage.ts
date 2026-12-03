@@ -43,12 +43,14 @@ export class AdminUpdatesPage {
 		await this.page.getByRole('button', { name: 'Abrir menu' }).click();
 		const menuLink = this.page.getByRole('link', { name: 'Atualizações' });
 		await menuLink.click();
-		await expect(this.page).toHaveURL(/\/admin\/updates$/);
+		// A client-side navigation only changes the URL once the page's getServerSideProps has
+		// returned, and that fetches updates and projects from the backend, one after the other.
+		// On a cold backend in CI this takes longer than the default 5s expect timeout.
+		await expect(this.page).toHaveURL(/\/admin\/updates$/, { timeout: 20_000 });
 		// The menu is a modal drawer that stays open after navigating, hiding the page behind it
 		await this.page.keyboard.press('Escape');
 		await expect(menuLink).toBeHidden();
-		// The page's getServerSideProps fetches updates and projects from the backend
-		await expect(this.createButton).toBeVisible({ timeout: 15_000 });
+		await expect(this.createButton).toBeVisible();
 	}
 
 	async openCreateForm() {
