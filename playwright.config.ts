@@ -15,6 +15,8 @@ dotenv.config({ path: path.resolve(__dirname, '.env.e2e'), quiet: true });
 const BACKEND_URL = 'http://localhost:8080';
 // CI sets BACKEND_IMAGE to the ECR image, locally this is the image built from CGSP-back-end
 const BACKEND_IMAGE = process.env.BACKEND_IMAGE ?? 'cgsp-backend:latest';
+// Nothing listens on port 2525 inside the container, so every email fails to send
+const NO_MAIL_ARGS = '--spring.mail.host=localhost --spring.mail.port=2525';
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -84,8 +86,10 @@ export default defineConfig({
 	/* Start the backend container and the local dev server before starting the tests */
 	webServer: [
 		{
-			// The image's entrypoint forces the prod profile, a program argument overrides it
-			command: `docker run --rm -p 8080:8080 ${BACKEND_IMAGE} --spring.profiles.active=dev`,
+			// The image's entrypoint forces the prod profile, a program argument overrides it.
+			// The mail arguments point SMTP at a closed local port, so the tests never send real emails
+			// (to the cooperative's inbox or to subscribers): the backend logs the failure and goes on.
+			command: `docker run --rm -p 8080:8080 ${BACKEND_IMAGE} --spring.profiles.active=dev ${NO_MAIL_ARGS}`,
 			url: `${BACKEND_URL}/project/filter-values`,
 			reuseExistingServer: !process.env.CI,
 			timeout: 180 * 1000, // image pull + spring boot startup
