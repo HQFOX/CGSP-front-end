@@ -88,7 +88,7 @@
 		"jsdom": "^31.0.1",
 		"knip": "^6.51.0",
 		"orval": "^8.52.0",
-		"prettier": "^3.10.2",
+		"prettier": "^3.10.3",
 		"size-limit": "^14.3.0",
 		"typescript": "6.0.3",
 		"vite-tsconfig-paths": "^6.1.1",
